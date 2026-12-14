@@ -1,0 +1,48 @@
+{
+  "name": "arabic-prompt-check",
+  "version": "0.1.0",
+  "description": "Zero-dependency local linter for Arabic (and mixed Arabic/English) LLM prompts: clarity, unresolved placeholders, injection-like patterns, RTL/BiDi hazards, and a documented token estimate. No API keys, no network.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "arabic-prompt-check": "./src/cli.js"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "author": "9bzero",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/9bzero/arabic-prompt-check.git"
+  },
+  "keywords": [
+    "arabic",
+    "prompt",
+    "llm",
+    "prompt-engineering",
+    "lint",
+    "rtl",
+    "bidi",
+    "cli",
+    "ai-tools"
+  ]
+}
