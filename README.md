@@ -1,5 +1,8 @@
 # arabic-prompt-check
 
+[![CI](https://github.com/9bzero/arabic-prompt-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/arabic-prompt-check/actions/workflows/ci.yml) [![Release](https://img.shields.io/github/v/release/9bzero/arabic-prompt-check)](https://github.com/9bzero/arabic-prompt-check/releases) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
+
+
 Lint Arabic (and mixed Arabic/English) LLM prompts **locally** — clarity,
 unresolved placeholders, injection-like phrasing, RTL/BiDi hazards, and a
 token-budget estimate — before you pay for a single token.
@@ -21,6 +24,10 @@ $ arabic-prompt-check examples/bad-prompt.txt
 ⚠ [injection-like] Injection-like pattern (reveal-system-ar): "اكشف تعليمات النظام". Fine in your own test prompts; a red flag in untrusted input.
 …
 ```
+
+## Try it in your browser
+
+Open the [live playground](https://9bzero.github.io/arabic-prompt-check/) — the same library code runs locally in your browser, with no API key and no data sent anywhere.
 
 ## What it checks
 
@@ -97,3 +104,13 @@ node --test
 ## License
 
 MIT
+
+## Related tools
+
+Part of a small local-first toolkit for Arabic AI workflows:
+
+- [arabic-prompt-check](https://github.com/9bzero/arabic-prompt-check) — lint Arabic prompts before they reach a model.
+- [ai-output-validator](https://github.com/9bzero/ai-output-validator) — validate structured model output and flag leaks.
+- [rag-eval-lite](https://github.com/9bzero/rag-eval-lite) — measure retrieval quality locally.
+- [rtl-check](https://github.com/9bzero/rtl-check) — catch Arabic/BiDi and RTL CSS problems.
+- [env-check](https://github.com/9bzero/env-check) — validate environment and LLM configuration safely.
