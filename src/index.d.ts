@@ -22,4 +22,7 @@ export declare function extractPlaceholders(text: string): Placeholder[];
 export declare function fillPrompt(template: string, variables?: Record<string, unknown>): { text: string; missing: string[] };
 /** Documented heuristic estimate (±30%), not a real tokenizer. */
 export declare function estimateTokens(text: string): number;
+/** Fold harakat/tatweel/alef variants/invisible chars for scanning. */
+export declare function normalizeForScan(text: string): string;
+export declare function toSarif(result: CheckResult, options?: { source?: string; version?: string }): object;
 export declare function formatReport(result: CheckResult): string;

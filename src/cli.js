@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
-import { checkPrompt, formatReport } from './index.js';
+import { checkPrompt, formatReport, toSarif } from './index.js';
 
 const HELP = `arabic-prompt-check — lint an Arabic / mixed LLM prompt locally (no API key)
 
@@ -11,6 +11,7 @@ Usage:
 
 Options:
   --json               print the full result as JSON
+  --format <fmt>       text (default) | json | sarif
   --strict             warnings also fail (exit 1)
   --require-arabic     fail when the Arabic letter ratio is too low
   --min-arabic <0-1>   minimum Arabic ratio with --require-arabic (default 0.5)
@@ -25,11 +26,12 @@ function fail(msg) { console.error(msg); process.exit(2); }
 
 const args = process.argv.slice(2);
 const opts = { variables: undefined };
-let file = null, text = null, json = false;
+let file = null, text = null, json = false, format = 'text';
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (a === '--help' || a === '-h') { console.log(HELP); process.exit(0); }
-  else if (a === '--json') json = true;
+  else if (a === '--json') { json = true; format = 'json'; }
+  else if (a === '--format') { format = args[++i]; if (!['text','json','sarif'].includes(format)) fail('--format needs text, json, or sarif'); json = format === 'json'; }
   else if (a === '--strict') opts.strict = true;
   else if (a === '--require-arabic') opts.requireArabic = true;
   else if (a === '--allow-placeholders') opts.allowPlaceholders = true;
@@ -56,5 +58,5 @@ if (text === null) {
 }
 
 const result = checkPrompt(text, opts);
-console.log(json ? JSON.stringify(result, null, 2) : formatReport(result));
+console.log(format === 'sarif' ? JSON.stringify(toSarif(result, { source: file ?? 'prompt.txt' }), null, 2) : json ? JSON.stringify(result, null, 2) : formatReport(result));
 process.exit(result.ok ? 0 : 1);

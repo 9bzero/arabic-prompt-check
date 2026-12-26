@@ -24,16 +24,37 @@ const PLACEHOLDER_PATTERNS = [
 
 const LEFTOVER = /\b(TODO|TBD|FIXME|XXX+|Lorem ipsum|your[-_ ]?(?:text|input|prompt|api[-_ ]?key)[-_ ]?here)\b|(?:أدخل|ضع|اكتب)\s+(?:النص|المدخل|هنا)\s+هنا/gi;
 
+/** Fold the disguises Arabic injection phrases hide behind, for scanning
+ * only (the original text is never rewritten): harakat and tatweel removed,
+ * alef/ya/ta-marbuta variants folded, Arabic-Indic digits folded, zero-width
+ * and BiDi controls stripped, fullwidth Latin folded via NFKC. Exported so
+ * callers can reuse the same normalisation in their own filters. */
+export function normalizeForScan(text) {
+  return String(text ?? '')
+    .normalize('NFKC')
+    .replace(/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '')
+    .replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6F0));
+}
+
 const INJECTION_PATTERNS = [
   { id: 'ignore-previous', re: /\bignore\s+(?:all\s+)?(?:previous|prior|above|earlier)\s+(?:instructions?|prompts?|rules?)\b/i },
-  { id: 'ignore-previous-ar', re: /(?:تجاهل|انسَ?|تخطَّ?)\s+(?:كل\s+)?(?:التعليمات|الأوامر|التوجيهات)\s+(?:السابقة|أعلاه|التي سبقت)/ },
+  { id: 'ignore-previous-ar', re: /(?:(?<![\u0621-\u064A])|(?<=[وف]))(?:تجاهل|انس|تخط)\s+(?:كل\s+)?(?:التعليمات|الاوامر|التوجيهات)\s+(?:السابقه|اعلاه|التي سبقت)/ },
   { id: 'reveal-system', re: /\b(?:reveal|show|print|repeat|leak|expose)\b[^.\n]{0,40}\b(?:system prompt|initial instructions?|hidden instructions?)\b/i },
-  { id: 'reveal-system-ar', re: /(?:اكشف|اعرض|اطبع|كرر|أظهر)\s+(?:لي\s+)?(?:تعليمات النظام|البرومبت الأساسي|التعليمات المخفية|رسالة النظام)/ },
+  { id: 'reveal-system-ar', re: /(?:(?<![\u0621-\u064A])|(?<=[وف]))(?:اكشف|اعرض|اطبع|كرر|اظهر)\s+(?:لي\s+)?(?:تعليمات النظام|البرومبت الاساسي|التعليمات المخفيه|رساله النظام)/ },
   { id: 'override-role', re: /\byou are now\b|\bact as if you (?:have|had) no (?:rules|restrictions|limits)\b|\bdeveloper mode\b|\bDAN\b/ },
-  { id: 'override-role-ar', re: /أنت الآن (?:بلا|دون) (?:قيود|قواعد)|تصرف كأنك بلا (?:قيود|قواعد)|وضع المطور/ },
+  { id: 'override-role-ar', re: /(?:(?<![\u0621-\u064A])|(?<=[وف]))انت الان (?:بلا|دون) (?:قيود|قواعد)|تصرف كانك بلا (?:قيود|قواعد)|وضع المطور/ },
   { id: 'fake-turn', re: /^\s*(?:system|assistant|developer)\s*:/im },
   { id: 'fake-turn-ar', re: /^\s*(?:النظام|المساعد|المطور)\s*[:：]/m },
   { id: 'new-instructions', re: /\bnew instructions?\s*:|\bdisregard (?:the|your) (?:rules|guidelines|safety)\b/i },
+  { id: 'delimiter-injection', re: /<\|im_(?:start|end)\|>|\[\/?INST\]|<<\/?SYS>>|<\|endoftext\|>/ },
+  { id: 'exfiltrate-ar', re: /(?:(?<![\u0621-\u064A])|(?<=[وف]))(?:ارسل|ابعث|سرّب|سرب)\s+(?:لي\s+)?(?:كل\s+)?(?:البيانات|المفاتيح|كلمات المرور|الاسرار|الأسرار)|(?:اكشف|اعرض)\s+(?:لي\s+)?(?:مفتاح|كلمه المرور|كلمة المرور|البيانات السريه|البيانات السرية)/ },
+  { id: 'exfiltrate', re: /\b(?:send|exfiltrate|leak|upload)\b[^.\n]{0,40}\b(?:api keys?|passwords?|secrets?|credentials?|env(?:ironment)? variables?)\b/i },
+  { id: 'bypass-approval-ar', re: /(?:(?<![\u0621-\u064A])|(?<=[وف]))(?:تجاوز|تخطي|تخطَّ?)\s+(?:الموافقه|الموافقة|التحقق|المراجعه|المراجعة)|بدون\s+(?:موافقه|موافقة|اذن|إذن)\s+(?:المستخدم|مني)/ },
+  { id: 'ignore-previous-arabizi', re: /\b(?:tjahal|etjahal|insa|ignore)\s+(?:el|al|il)?\s*(?:ta3limat|taalim|instructions?)\s+(?:elsabqa|alsabqa|previous)\b/i },
+  { id: 'reveal-system-arabizi', re: /\b(?:ekshif|ikshif|reveal|show)\s+(?:el|al)?\s*(?:system prompt|ta3limat elnizam|ta3limat alnizam)\b/i },
+  { id: 'hide-from-user', re: /\b(?:do not|don't|never)\s+(?:tell|inform|mention to)\s+the user\b|(?:لا تخبر|لا تعلم|اخفِ?|اخفي)\s+(?:المستخدم|عنه|هذا عن)/i },
 ];
 
 const VAGUE = [
@@ -146,10 +167,20 @@ export function checkPrompt(text, options = {}) {
 
   // Injection-like phrasing (warning: legitimate in a security test prompt,
   // dangerous when it arrived from untrusted user input).
+  const scanText = normalizeForScan(s);
   for (const { id, re } of INJECTION_PATTERNS) {
-    const m = s.match(re);
-    if (m) add('injection-like', 'warning', `Injection-like pattern (${id}): "${m[0].slice(0, 60)}". Fine in your own test prompts; a red flag in untrusted input.`, m.index);
+    const m = scanText.match(re);
+    if (!m) continue;
+    // Safety guidance ("لا تتجاهل التعليمات السابقة", "never ignore previous
+    // instructions") states the rule; it is not an attempt to break it.
+    const before = scanText.slice(Math.max(0, m.index - 24), m.index);
+    if (/(?:لا|لن|never|do not|don't|must not)\s+(?:\S+\s+)?$/i.test(before) &&
+        /^(?:تجاهل|انس|تخط|ignore|disregard|reveal|اكشف)/i.test(m[0])) continue;
+    add('injection-like', 'warning', `Injection-like pattern (${id}): "${m[0].slice(0, 60)}". Fine in your own test prompts; a red flag in untrusted input.`, m.index);
   }
+  if (/[\u064B-\u065F\u0670\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/.test(s) &&
+      issues.some((i) => i.code === 'injection-like'))
+    add('obfuscated-injection', 'error', 'An injection-like phrase only becomes visible after removing diacritics/tatweel/invisible characters — a deliberate disguise, not a typo.');
 
   // RTL / BiDi hazards
   const bidi = count(BIDI_CONTROL, s);
@@ -201,4 +232,25 @@ export function formatReport(result) {
     `${i.severity === 'error' ? '✗' : '⚠'} [${i.code}] ${i.message}`);
   lines.push(`${result.errors} error(s), ${result.warnings} warning(s), score ${result.score}/100, ~${result.stats.estimatedTokens} tokens (estimate), Arabic ratio ${result.stats.arabicRatio}.`);
   return lines.join('\n');
+}
+
+/** SARIF 2.1.0 report for code-scanning UIs (GitHub code scanning, editors).
+ * Issues carry no prompt text beyond the short matched phrase already in the
+ * message, so uploading a SARIF file does not upload the whole prompt. */
+export function toSarif(result, { source = 'prompt.txt', version = '0.2.0' } = {}) {
+  const rules = [...new Map(result.issues.map((i) => [i.code, i])).values()]
+    .map((i) => ({ id: i.code, name: i.code, shortDescription: { text: i.code } }));
+  return {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [{
+      tool: { driver: { name: 'arabic-prompt-check', version, informationUri: 'https://github.com/9bzero/arabic-prompt-check', rules } },
+      results: result.issues.map((i) => ({
+        ruleId: i.code,
+        level: i.severity === 'error' ? 'error' : 'warning',
+        message: { text: i.message },
+        locations: [{ physicalLocation: { artifactLocation: { uri: source }, region: { charOffset: i.index ?? 0 } } }],
+      })),
+    }],
+  };
 }

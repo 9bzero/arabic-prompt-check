@@ -1,0 +1,18 @@
+name: arabic-prompt-check
+description: Is this Arabic prompt ready to send? Lint Arabic and mixed Arabic/English LLM prompts locally: placeholders, injection-l
+inputs:
+  path:
+    description: File to check
+    required: true
+  args:
+    description: Extra CLI arguments
+    required: false
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 20
+    - shell: bash
+      run: node "${{ github.action_path }}/src/cli.js" ${{ inputs.args }} "${{ inputs.path }}"

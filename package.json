@@ -1,7 +1,7 @@
 {
   "name": "arabic-prompt-check",
-  "version": "0.1.0",
-  "description": "Zero-dependency local linter for Arabic (and mixed Arabic/English) LLM prompts: clarity, unresolved placeholders, injection-like patterns, RTL/BiDi hazards, and a documented token estimate. No API keys, no network.",
+  "version": "0.2.0",
+  "description": "Is this Arabic prompt ready to send? Lint Arabic and mixed Arabic/English LLM prompts locally: placeholders, injection-like and obfuscated phrasing, RTL/BiDi hazards, clarity, and token budget. Zero dependencies, no API key, no network.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -17,14 +17,21 @@
     "arabic-prompt-check": "./src/cli.js"
   },
   "files": [
-    "src",
-    "README.md",
-    "LICENSE",
+    ".pre-commit-hooks.yaml",
     "CHANGELOG.md",
-    "examples"
+    "Dockerfile",
+    "LICENSE",
+    "README.md",
+    "action.yml",
+    "benchmark",
+    "docs",
+    "examples",
+    "src"
   ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "benchmark": "node benchmark/run.mjs",
+    "sync:playground": "cp src/index.js docs/arabic-prompt-check.js"
   },
   "engines": {
     "node": ">=18"
@@ -36,19 +43,22 @@
     "url": "git+https://github.com/9bzero/arabic-prompt-check.git"
   },
   "keywords": [
+    "ai-tools",
     "arabic",
-    "prompt",
-    "llm",
-    "prompt-engineering",
-    "lint",
-    "rtl",
+    "arabizi",
     "bidi",
     "cli",
-    "ai-tools",
+    "developer-tools",
+    "lint",
+    "llm",
     "local-first",
-    "developer-tools"
+    "prompt",
+    "prompt-engineering",
+    "prompt-injection",
+    "rtl",
+    "sarif"
   ],
-  "homepage": "https://github.com/9bzero/arabic-prompt-check#readme",
+  "homepage": "https://9bzero.github.io/arabic-prompt-check/",
   "bugs": {
     "url": "https://github.com/9bzero/arabic-prompt-check/issues"
   },

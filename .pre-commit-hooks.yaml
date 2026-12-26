@@ -1,0 +1,5 @@
+- id: arabic-prompt-check
+  name: arabic-prompt-check
+  entry: node src/cli.js
+  language: system
+  files: '\.(txt|md)$'
