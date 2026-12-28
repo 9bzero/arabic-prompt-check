@@ -1,12 +1,11 @@
-# Is this Arabic prompt ready to send?
+# arabic-prompt-check
 
 [![CI](https://github.com/9bzero/arabic-prompt-check/actions/workflows/ci.yml/badge.svg)](https://github.com/9bzero/arabic-prompt-check/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/9bzero/arabic-prompt-check)](https://github.com/9bzero/arabic-prompt-check/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](package.json)
 
-**Lint Arabic (and mixed Arabic/English) LLM prompts locally** — before you
-pay for a single token. `arabic-prompt-check` catches unresolved
+**Lint Arabic (and mixed Arabic/English) LLM prompts locally**. `arabic-prompt-check` catches unresolved
 placeholders, leftover template text, injection-like phrasing (including
 diacritic/tatweel-disguised Arabic and Arabizi), RTL/BiDi hazards, vague
 instructions, and token-budget overruns.
@@ -15,7 +14,7 @@ instructions, and token-budget overruns.
 - **Disguise-aware:** injection scanning runs on normalised text (harakat
   and tatweel stripped, alef variants folded, invisible characters removed),
   and a phrase that only appears after de-obfuscation is called out as such.
-- **Not trigger-happy:** safety guidance such as «لا تتجاهل التعليمات
+- **Safety guidance is not flagged:** guidance such as «لا تتجاهل التعليمات
   السابقة» is understood and stays clean.
 - **CI-ready:** exit codes 0/1/2, JSON and SARIF output, GitHub Action,
   pre-commit hook, and a Dockerfile.
@@ -23,7 +22,7 @@ instructions, and token-budget overruns.
 **[Try it in your browser](https://9bzero.github.io/arabic-prompt-check/)** —
 paste a prompt, get findings, nothing is uploaded.
 
-## 10-second demo
+## Usage
 
 ```bash
 git clone https://github.com/9bzero/arabic-prompt-check.git
@@ -44,7 +43,7 @@ $ arabic-prompt-check examples/bad-prompt.txt
 2 error(s), 3 warning(s), score 26/100, ~30 tokens (estimate), Arabic ratio 0.877.
 ```
 
-## Evidence, not adjectives
+## Benchmark
 
 | Check | Published result |
 | --- | ---: |
@@ -114,7 +113,7 @@ const { text, missing } = fillPrompt(template, { topic: 'القهوة' });
 `extractPlaceholders`, `normalizeForScan`, `toSarif`, and `formatReport`
 are also exported, with TypeScript declarations included.
 
-## Honest limits
+## Limitations
 
 - **Token estimate is a heuristic, not a tokenizer** (Arabic ≈ 2.8
   chars/token, Latin ≈ 1.3 tokens/word, digits ≈ 3/token, rest 1/token;
@@ -174,8 +173,6 @@ MIT
 - [is-this-skill-safe](https://github.com/9bzero/is-this-skill-safe) — scan an agent skill before installing it.
 - [tool-schema-lint](https://github.com/9bzero/tool-schema-lint) — lint LLM tool definitions.
 - [ai-output-validator](https://github.com/9bzero/ai-output-validator) — validate model output locally.
-
-Part of a small local-first toolkit for Arabic AI workflows:
 
 - [rag-eval-lite](https://github.com/9bzero/rag-eval-lite) — measure retrieval quality locally.
 - [rtl-check](https://github.com/9bzero/rtl-check) — catch Arabic/BiDi and RTL CSS problems.

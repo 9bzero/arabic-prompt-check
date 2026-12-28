@@ -1,7 +1,7 @@
 {
   "name": "arabic-prompt-check",
   "version": "0.2.0",
-  "description": "Is this Arabic prompt ready to send? Lint Arabic and mixed Arabic/English LLM prompts locally: placeholders, injection-like and obfuscated phrasing, RTL/BiDi hazards, clarity, and token budget. Zero dependencies, no API key, no network.",
+  "description": "Lint Arabic and mixed Arabic/English LLM prompts locally: placeholders, injection-like and obfuscated phrasing, RTL/BiDi hazards, clarity, and token budget. Zero dependencies, no API key, no network.",
   "type": "module",
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
